@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>photoku - Cute Photobox Web App</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        indigoDeep: '#16115E',
+                        violetPop: '#3730AA',
+                        coralCute: '#FF653F',
+                        sunnyGold: '#FFC85C',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'cute': '4px 4px 0px #16115E',
+                        'cute-sm': '2px 2px 0px #16115E',
+                        'cute-dark': '4px 4px 0px #FFC85C',
+                    },
+                    borderWidth: {
+                        '3': '3px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Polka dot background patterns */
+        .bg-dots-light {
+            background-color: #FFFFFF;
+            background-image: radial-gradient(rgba(55, 48, 170, 0.12) 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        .dark .bg-dots-light {
+            background-color: #16115E;
+            background-image: radial-gradient(rgba(255, 200, 92, 0.14) 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        /* Bouncy cute button effect */
+        .btn-bounce {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .btn-bounce:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #16115E !important;
+        }
+        .dark .btn-bounce:active {
+            box-shadow: 1px 1px 0px #FFC85C !important;
+        }
+
+        /* Flash animation */
+        @keyframes flashAnim {
+            0% { opacity: 0.95; }
+            100% { opacity: 0; }
+        }
+        .animate-flash {
+            animation: flashAnim 0.45s ease-out forwards;
+        }
+
+        /* Hide scrollbars cleanly for horizontal swipe rows on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Subtle float for logo sparkle */
+        @keyframes floatSparkle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-2px) rotate(8deg); }
+        }
+        .float-sparkle {
+            animation: floatSparkle 2.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-dots-light text-indigoDeep dark:text-white font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col overflow-x-hidden pb-24 lg:pb-10">
+
+    <!-- Flash Overlay -->
+    <div id="flashOverlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-indigoDeep/85 backdrop-blur-md border-b-2 border-indigoDeep/10 dark:border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Brand Logo photoku -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo photoku">
+                    <!-- Sparkle -->
+                    <path class="float-sparkle" d="M53 6L55 11L60 13L55 15L53 20L51 15L46 13L51 11L53 6Z" fill="#FFC85C" stroke="#16115E" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Camera Flash Bump -->
+                    <path d="M22 16C22 13.7909 23.7909 12 26 12H36C38.2091 12 40 13.7909 40 16V19H22V16Z" fill="#FFC85C" stroke="#16115E" stroke-width="3"/>
+                    <!-- Camera Body -->
+                    <rect x="6" y="18" width="48" height="36" rx="12" fill="#FF653F" stroke="#16115E" stroke-width="3.5"/>
+                    <!-- Inner Band -->
+                    <rect x="10" y="22" width="40" height="8" rx="4" fill="#3730AA"/>
+                    <!-- Cute Cheeks -->
+                    <ellipse cx="15" cy="40" rx="4" ry="2.2" fill="#FFC85C" opacity="0.85"/>
+                    <ellipse cx="45" cy="40" rx="4" ry="2.2" fill="#FFC85C" opacity="0.85"/>
+                    <!-- Lens Outer -->
+                    <circle cx="30" cy="36" r="11" fill="#FFFFFF" stroke="#16115E" stroke-width="3.5"/>
+                    <!-- Lens Inner -->
+                    <circle cx="30" cy="36" r="6.5" fill="#16115E"/>
+                    <!-- Lens Shine -->
+                    <circle cx="27.5" cy="33.5" r="2.2" fill="#FFFFFF"/>
+                    <circle cx="32.5" cy="38.5" r="1" fill="#FFC85C"/>
+                </svg>
+                <div class="leading-tight">
+                    <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight">
+                        <span class="text-indigoDeep dark:text-white">photo</span><span class="text-coralCute">ku</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-xs font-medium text-indigoDeep/65 dark:text-white/65 -mt-0.5">Cute Online Photobox ✨</p>
+                </div>
+            </div>
+
+            <!-- Theme Toggle & Badge -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sunnyGold/25 border-2 border-indigoDeep dark:border-sunnyGold/60 text-xs font-display font-semibold">
+                    <span>💖</span> Solo • Couple • LDR
+                </span>
+                <button id="themeToggleBtn" aria-label="Ganti Tema Light/Dark" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl bg-white dark:bg-violetPop border-2 border-indigoDeep dark:border-white/25 shadow-cute-sm dark:shadow-cute-dark btn-bounce text-xs sm:text-sm font-display font-semibold">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeLabel" class="hidden sm:inline">Dark Mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Camera & Controls -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+
+                <!-- Card: Kamera Live -->
+                <div class="bg-white dark:bg-indigoDeep/90 rounded-3xl border-3 border-indigoDeep dark:border-white/20 p-4 sm:p-5 shadow-cute dark:shadow-cute-dark">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-coralCute text-white flex items-center justify-center text-sm border-2 border-indigoDeep">📷</span>
+                            <h2 class="font-display text-lg font-bold">Studio Kamera</h2>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="mirrorBtn" title="Mirror Kamera" class="px-2.5 py-1.5 rounded-xl bg-sunnyGold/30 dark:bg-white/10 border-2 border-indigoDeep dark:border-white/20 text-xs font-display font-semibold hover:bg-sunnyGold transition-colors">
+                                🪞 Mirror: ON
+                            </button>
+                            <select id="timerSelect" aria-label="Timer Jepret" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-violetPop/60 border-2 border-indigoDeep dark:border-white/20 text-xs font-display font-semibold focus:outline-none">
+                                <option value="0">Timer: 0s</option>
+                                <option value="3" selected>Timer: 3s</option>
+                                <option value="5">Timer: 5s</option>
+                            </select>
+                            <button id="flashToggleBtn" title="Aktif/Nonaktifkan Flash" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-violetPop/60 border-2 border-indigoDeep dark:border-white/20 text-xs font-display font-semibold">
+                                ⚡ ON
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Video Preview Container -->
+                    <div class="relative w-full aspect-[4/3] bg-indigoDeep rounded-2xl overflow-hidden border-3 border-indigoDeep dark:border-white/20 flex items-center justify-center">
+                        <video id="videoEl" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+
+                        <!-- Fallback when camera unavailable -->
+                        <div id="cameraFallback" class="hidden absolute inset-0 bg-violetPop/95 text-white flex flex-col items-center justify-center p-6 text-center">
+                            <span class="text-5xl mb-3">📸</span>
+                            <p class="font-display font-bold text-lg mb-1">Kamera belum aktif</p>
+                            <p class="text-xs sm:text-sm text-white/80 max-w-xs mb-4">Izinkan akses kamera di browser atau langsung upload foto favoritmu dari galeri!</p>
+                            <button id="retryCamBtn" class="px-4 py-2 rounded-xl bg-sunnyGold text-indigoDeep font-display font-bold text-sm border-2 border-indigoDeep btn-bounce">
+                                🔄 Coba Aktifkan Kamera
+                            </button>
+                        </div>
+
+                        <!-- Live Countdown Overlay -->
+                        <div id="countdownOverlay" class="hidden absolute inset-0 bg-indigoDeep/40 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
+                            <span id="countdownText" class="font-display font-bold text-7xl sm:text-8xl text-sunnyGold drop-shadow-[0_6px_0_#16115E]">3</span>
+                        </div>
+
+                        <!-- Shot Counter Badge -->
+                        <div id="shotBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-indigoDeep/80 text-white border border-white/25 text-xs font-display font-semibold">
+                            Foto: 0 / 3
+                        </div>
+
+                        <!-- Active Filter Badge -->
+                        <div id="filterBadge" class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 dark:bg-indigoDeep/90 text-indigoDeep dark:text-white border-2 border-indigoDeep dark:border-white/20 text-xs font-display font-semibold">
+                            Natural
+                        </div>
+
+                        <!-- Switch Kamera Depan/Belakang (Mobile Friendly) -->
+                        <button id="switchCamBtn" title="Ganti Kamera Depan/Belakang" class="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-indigoDeep/90 text-indigoDeep dark:text-white border-2 border-indigoDeep dark:border-white/20 text-xs font-display font-semibold hover:bg-sunnyGold transition-colors flex items-center gap-1">
+                            <span>🔄</span><span class="hidden sm:inline">Kamera</span>
+                        </button>
+                    </div>
+
+                    <!-- Hidden capture canvas -->
+                    <canvas id="captureCanvas" class="hidden"></canvas>
+
+                    <!-- Tombol Aksi Kamera -->
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                        <button id="captureBtn" class="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-coralCute text-white font-display font-bold text-sm sm:text-base border-2 border-indigoDeep btn-bounce shadow-cute">
+                            <span>📸</span> Jepret Foto
+                        </button>
+                        <button id="autoShootBtn" class="flex-1 min-w-[140px] flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-violetPop text-white font-display font-bold text-sm sm:text-base border-2 border-indigoDeep btn-bounce shadow-cute">
+                            <span>✨</span> Auto Shoot
+                        </button>
+                        <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sunnyGold text-indigoDeep font-display font-bold text-sm sm:text-base border-2 border-indigoDeep cursor-pointer btn-bounce shadow-cute">
+                            <span>🖼️</span> Upload
+                            <input type="file" id="uploadInput" accept="image/*" multiple class="hidden">
+                        </label>
+                        <button id="resetBtn" title="Reset Semua Foto" class="flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-white dark:bg-indigoDeep text-indigoDeep dark:text-white font-display font-bold text-sm sm:text-base border-2 border-indigoDeep dark:border-white/25 btn-bounce shadow-cute-sm dark:shadow-cute-dark">
+                            <span>↺</span> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card: Efek & Filter (Swipeable on mobile) -->
+                <div class="bg-white dark:bg-indigoDeep/90 rounded-3xl border-3 border-indigoDeep dark:border-white/20 p-4 sm:p-5 shadow-cute dark:shadow-cute-dark">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display text-lg font-bold flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-violetPop text-white flex items-center justify-center text-sm border-2 border-indigoDeep">🎨</span>
+                            Filter & Efek Lucu
+                        </h2>
+                        <span class="text-[11px] text-indigoDeep/55 dark:text-white/55 sm:hidden">Geser →</span>
+                    </div>
+                    <div id="filterList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap snap-x"></div>
+                </div>
+
+                <!-- Card: Desain Bingkai (Swipeable on mobile) -->
+                <div class="bg-white dark:bg-indigoDeep/90 rounded-3xl border-3 border-indigoDeep dark:border-white/20 p-4 sm:p-5 shadow-cute dark:shadow-cute-dark">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display text-lg font-bold flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-coralCute text-white flex items-center justify-center text-sm border-2 border-indigoDeep">🖼️</span>
+                            Desain Bingkai (14 Tema)
+                        </h2>
+                        <span class="text-[11px] text-indigoDeep/55 dark:text-white/55 sm:hidden">Geser →</span>
+                    </div>
+                    <div id="frameList" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap snap-x"></div>
+                </div>
+
+                <!-- Card: Stiker, Caption & Tanggal -->
+                <div class="bg-white dark:bg-indigoDeep/90 rounded-3xl border-3 border-indigoDeep dark:border-white/20 p-4 sm:p-5 shadow-cute dark:shadow-cute-dark">
+                    <h2 class="font-display text-lg font-bold flex items-center gap-2 mb-3">
+                        <span class="w-7 h-7 rounded-xl bg-sunnyGold text-indigoDeep flex items-center justify-center text-sm border-2 border-indigoDeep">✨</span>
+                        Stiker & Caption
+                    </h2>
+                    <div id="stickerList" class="flex flex-wrap gap-2 mb-4"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-display font-semibold text-indigoDeep/70 dark:text-white/70 mb-1">Teks Caption</label>
+                            <input type="text" id="captionInput" maxlength="32" value="photoku moments ♡" placeholder="Tulis caption lucu..." class="w-full px-3.5 py-2 rounded-xl border-2 border-indigoDeep dark:border-white/20 bg-white dark:bg-violetPop/40 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-coralCute">
+                        </div>
+                        <div class="flex items-end">
+                            <label class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl border-2 border-indigoDeep dark:border-white/20 bg-indigoDeep/5 dark:bg-white/5 cursor-pointer">
+                                <span class="text-xs font-display font-semibold">Tampilkan Tanggal</span>
+                                <input type="checkbox" id="dateToggle" checked class="w-4 h-4 accent-coralCute">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Layout Mode, Couple/LDR & Live Strip Preview -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+
+                <!-- Card: Mode Layout & Couple / LDR -->
+                <div class="bg-white dark:bg-indigoDeep/90 rounded-3xl border-3 border-indigoDeep dark:border-white/20 p-4 sm:p-5 shadow-cute dark:shadow-cute-dark">
+                    <h2 class="font-display text-lg font-bold flex items-center gap-2 mb-3">
+                        <span class="w-7 h-7 rounded-xl bg-indigoDeep dark:bg-sunnyGold text-white dark:text-indigoDeep flex items-center justify-center text-sm border-2 border-indigoDeep">📐</span>
+                        Mode Layout Foto
+                    </h2>
+
+                    <div id="layoutList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+                    <!-- Couple / LDR Custom Inputs -->
+                    <div id="couplePanel" class="hidden mt-4 p-3.5 rounded-2xl bg-coralCute/10 dark:bg-violetPop/40 border-2 border-dashed border-coralCute/50 dark:border-sunnyGold/50">
+                        <p id="couplePanelTitle" class="font-display font-bold text-xs text-coralCute dark:text-sunnyGold mb-2.5 flex items-center gap-1.5">
+                            <span>✈️</span> Pengaturan Foto LDR Couple
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+                            <div>
+                                <label class="block text-[11px] font-display font-semibold text-indigoDeep/65 dark:text-white/65 mb-1">Label / Kota Kiri</label>
+                                <input type="text" id="coupleLeftInput" maxlength="18" value="Surabaya" placeholder="Nama / Kota 1" class="w-full px-3 py-1.5 rounded-xl border-2 border-indigoDeep dark:border-white/20 bg-white dark:bg-violetPop/40 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-coralCute">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-display font-semibold text-indigoDeep/65 dark:text-white/65 mb-1">Label / Kota Kanan</label>
+                                <input type="text" id="coupleRightInput" maxlength="18" value="Jakarta" placeholder="Nama / Kota 2" class="w-full px-3 py-1.5 rounded-xl border-2 border-indigoDeep dark:border-white/20 bg-white dark:bg-violetPop/40 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-coralCute">
+                            </div>
+                        </div>
+                        <div id="ldrDistanceWrap">
+                            <label class="block text-[11px] font-display font-semibold text-indigoDeep/65 dark:text-white/65 mb-1">Jarak / Pesan LDR</label>
+                            <input type="text" id="coupleDistanceInput" maxlength="28" value="780 km • Miss You" placeholder="Contoh: 780 km • Miss You" class="w-full px-3 py-1.5 rounded-xl border-2 border-indigoDeep dark:border-white/20 bg-white dark:bg-violetPop/40 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-coralCute">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Live Strip Preview -->
+                <div id="previewSection" class="bg-white dark:bg-indigoDeep/90 rounded-3xl border-3 border-indigoDeep dark:border-white/20 p-4 sm:p-5 shadow-cute dark:shadow-cute-dark flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-3">
+                        <h2 class="font-display text-lg font-bold flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-sunnyGold text-indigoDeep flex items-center justify-center text-sm border-2 border-indigoDeep">🎞️</span>
+                            Preview Photostrip
+                        </h2>
+                        <span class="text-[11px] font-display font-semibold px-2.5 py-1 rounded-full bg-indigoDeep/10 dark:bg-white/10">HD PNG</span>
+                    </div>
+
+                    <div class="w-full flex items-center justify-center bg-indigoDeep/5 dark:bg-black/25 rounded-2xl p-3 sm:p-4 border-2 border-dashed border-indigoDeep/15 dark:border-white/15">
+                        <canvas id="stripCanvas" class="max-w-full h-auto max-h-[540px] rounded-xl shadow-lg"></canvas>
+                    </div>
+
+                    <!-- Download & Share Buttons -->
+                    <div class="w-full mt-4 flex flex-col sm:flex-row gap-2.5">
+                        <button id="downloadBtn" class="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-coralCute text-white font-display font-bold text-sm sm:text-base border-2 border-indigoDeep btn-bounce shadow-cute">
+                            <span>⬇️</span> Download HD
+                        </button>
+                        <button id="shareBtn" class="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sunnyGold text-indigoDeep font-display font-bold text-sm sm:text-base border-2 border-indigoDeep btn-bounce shadow-cute">
+                            <span>📤</span> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sticky Bottom Action Bar (Mobile Only) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-indigoDeep/95 backdrop-blur-md border-t-3 border-indigoDeep dark:border-white/20 px-3 py-2.5 flex items-center justify-around gap-2 shadow-lg">
+        <button id="mobCaptureBtn" class="flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl bg-coralCute text-white border-2 border-indigoDeep font-display font-bold text-[11px] btn-bounce">
+            <span class="text-base leading-none">📸</span>
+            <span>Jepret</span>
+        </button>
+        <button id="mobAutoBtn" class="flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl bg-violetPop text-white border-2 border-indigoDeep font-display font-bold text-[11px] btn-bounce">
+            <span class="text-base leading-none">✨</span>
+            <span>Auto</span>
+        </button>
+        <button id="mobPreviewBtn" class="flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl bg-white dark:bg-indigoDeep text-indigoDeep dark:text-white border-2 border-indigoDeep dark:border-white/25 font-display font-bold text-[11px] btn-bounce">
+            <span class="text-base leading-none">🎞️</span>
+            <span>Preview</span>
+        </button>
+        <button id="mobDownloadBtn" class="flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl bg-sunnyGold text-indigoDeep border-2 border-indigoDeep font-display font-bold text-[11px] btn-bounce">
+            <span class="text-base leading-none">⬇️</span>
+            <span>Simpan</span>
+        </button>
+    </nav>
+
+    <script>
+        // =========================
+        // STATE & CONFIGURATION
+        // =========================
+        const state = {
+            stream: null,
+            facingMode: 'user',
+            isMirror: true,
+            flashEnabled: true,
+            isShooting: false,
+            photos: [], // array of Image objects or dataURLs loaded as HTMLImageElement
+            layout: 'strip3', // strip3 | strip4 | grid4 | couple | ldr
+            filter: 'none',
+            frame: 'classic',
+            sticker: 'sparkle',
+            caption: 'photoku moments ♡',
+            showDate: true,
+            coupleLeft: 'Surabaya',
+            coupleRight: 'Jakarta',
+            coupleDistance: '780 km • Miss You'
+        };
+
+        const LAYOUTS = [
+            { id: 'strip3', name: 'Strip 3', count: 3, icon: '🎞️' },
+            { id: 'strip4', name: 'Strip 4', count: 4, icon: '📑' },
+            { id: 'grid4', name: 'Grid 2×2', count: 4, icon: '⊞' },
+            { id: 'couple', name: 'Couple', count: 2, icon: '💖' },
+            { id: 'ldr', name: 'LDR Couple', count: 2, icon: '✈️' }
+        ];
+
+        const FILTERS = [
+            { id: 'none', name: 'Natural', css: 'none', emoji: '🌿' },
+            // Trending TikTok & Instagram Aesthetic Filters
+            { id: 'paris', name: 'Paris', css: 'brightness(1.09) contrast(0.92) saturate(1.18) sepia(0.08)', emoji: '🥐' },
+            { id: 'rio', name: 'Rio IG', css: 'brightness(1.06) contrast(1.12) saturate(1.38) sepia(0.12) hue-rotate(-6deg)', emoji: '🌴' },
+            { id: 'tokyo', name: 'Tokyo', css: 'brightness(1.05) contrast(1.08) saturate(0.92) hue-rotate(8deg)', emoji: '🗼' },
+            { id: 'seoul', name: 'Seoul Soft', css: 'brightness(1.12) contrast(0.88) saturate(0.95) sepia(0.06)', emoji: '☁️' },
+            { id: 'golden', name: 'Golden Hour', css: 'brightness(1.08) contrast(1.06) saturate(1.35) sepia(0.28) hue-rotate(-8deg)', emoji: '🌇' },
+            { id: 'cleangirl', name: 'Clean Girl', css: 'brightness(1.1) contrast(0.94) saturate(1.05) sepia(0.05)', emoji: '✨' },
+            { id: 'peachmilk', name: 'Peach Milk', css: 'brightness(1.11) contrast(0.9) saturate(1.24) sepia(0.16) hue-rotate(-14deg)', emoji: '🍑' },
+            { id: 'coquette', name: 'Coquette', css: 'brightness(1.12) contrast(0.88) saturate(1.12) sepia(0.14) hue-rotate(-18deg)', emoji: '🎀' },
+            { id: 'sweet', name: 'Sweet Pink', css: 'brightness(1.06) contrast(0.95) saturate(1.22) sepia(0.12) hue-rotate(-12deg)', emoji: '🌸' },
+            { id: 'sunny', name: 'Sunny', css: 'brightness(1.08) contrast(1.04) saturate(1.3) sepia(0.18)', emoji: '☀️' },
+            { id: 'kodak', name: 'Kodak Gold', css: 'brightness(1.04) contrast(1.12) saturate(1.28) sepia(0.26)', emoji: '🎞️' },
+            { id: 'fuji', name: 'Fuji Film', css: 'brightness(1.03) contrast(1.08) saturate(1.18) hue-rotate(-10deg) sepia(0.08)', emoji: '📷' },
+            { id: 'disposable', name: 'Disposable', css: 'brightness(0.98) contrast(1.18) saturate(1.12) sepia(0.22) hue-rotate(-5deg)', emoji: '📸' },
+            { id: 'indie', name: 'Indie Kid', css: 'brightness(1.02) contrast(1.22) saturate(1.45) sepia(0.14)', emoji: '🌈' },
+            { id: 'retro', name: 'Retro 90s', css: 'contrast(1.1) brightness(0.96) sepia(0.32) saturate(1.15)', emoji: '📼' },
+            { id: 'tealorange', name: 'Teal & Orange', css: 'contrast(1.18) saturate(1.35) sepia(0.15) hue-rotate(-16deg)', emoji: '🎬' },
+            { id: 'moody', name: 'Moody Dark', css: 'brightness(0.9) contrast(1.24) saturate(0.75) sepia(0.12)', emoji: '🌧️' },
+            { id: 'y2k', name: 'Y2K Glow', css: 'brightness(1.1) contrast(1.16) saturate(1.32) hue-rotate(12deg)', emoji: '💿' },
+            { id: 'cyber', name: 'Cyber Neon', css: 'brightness(1.02) contrast(1.28) saturate(1.65) hue-rotate(28deg)', emoji: '👾' },
+            { id: 'dreamy', name: 'Dreamy Haze', css: 'brightness(1.14) contrast(0.84) saturate(1.1) sepia(0.1)', emoji: '🦋' },
+            { id: 'lavender', name: 'Lavender', css: 'brightness(1.04) saturate(1.15) hue-rotate(18deg)', emoji: '💜' },
+            { id: 'mint', name: 'Ice Mint', css: 'brightness(1.05) contrast(0.96) saturate(1.05) hue-rotate(-25deg)', emoji: '🧊' },
+            { id: 'pop', name: 'Pop Art', css: 'contrast(1.25) saturate(1.55) brightness(1.04)', emoji: '🎉' },
+            { id: 'mono', name: 'Mono Cute', css: 'grayscale(1) contrast(1.12) brightness(1.04)', emoji: '🖤' },
+            { id: 'noir', name: 'Noir Film', css: 'grayscale(1) contrast(1.45) brightness(0.9)', emoji: '🕶️' }
+        ];
+
+        const FRAMES = [
+            { id: 'classic', name: 'Classic White', bg: '#FFFFFF', text: '#16115E', border: '#16115E', pattern: 'none' },
+            { id: 'indigo', name: 'Deep Indigo', bg: '#16115E', text: '#FFC85C', border: '#FFC85C', pattern: 'dots' },
+            { id: 'violet', name: 'Violet Pop', bg: '#3730AA', text: '#FFFFFF', border: '#FFC85C', pattern: 'none' },
+            { id: 'coral', name: 'Coral Cute', bg: '#FF653F', text: '#FFFFFF', border: '#16115E', pattern: 'none' },
+            { id: 'sunny', name: 'Sunny Gold', bg: '#FFC85C', text: '#16115E', border: '#16115E', pattern: 'none' },
+            { id: 'gingham', name: 'Gingham', bg: '#FFF4F0', text: '#16115E', border: '#FF653F', pattern: 'gingham' },
+            { id: 'film', name: 'Film Strip', bg: '#181824', text: '#FFFFFF', border: '#3730AA', pattern: 'film' },
+            { id: 'polka', name: 'Polkadot', bg: '#FFF9EC', text: '#16115E', border: '#3730AA', pattern: 'polka' },
+            { id: 'candy', name: 'Candy Stripe', bg: '#FFF0F5', text: '#16115E', border: '#FF653F', pattern: 'stripe' },
+            { id: 'sunset', name: 'Sunset Glow', bg: '#FF653F', text: '#FFFFFF', border: '#16115E', pattern: 'sunset' },
+            { id: 'y2k', name: 'Y2K Stars', bg: '#16115E', text: '#FFC85C', border: '#FF653F', pattern: 'stars' },
+            { id: 'loveletter', name: 'Love Letter', bg: '#FFF5F7', text: '#16115E', border: '#FF653F', pattern: 'love' },
+            { id: 'notebook', name: 'Notebook Grid', bg: '#FFFFFF', text: '#16115E', border: '#3730AA', pattern: 'grid' },
+            { id: 'scrapbook', name: 'Scrapbook Tape', bg: '#FDF6E3', text: '#16115E', border: '#16115E', pattern: 'tape' }
+        ];
+
+        const STICKERS = [
+            { id: 'none', name: 'Polos', icon: '∅' },
+            { id: 'sparkle', name: 'Sparkle', icon: '✨' },
+            { id: 'hearts', name: 'Love', icon: '💖' },
+            { id: 'stars', name: 'Bintang', icon: '⭐' },
+            { id: 'bows', name: 'Pita', icon: '🎀' },
+            { id: 'mix', name: 'Mix Cute', icon: '🧸' }
+        ];
+
+        // =========================
+        // DOM ELEMENTS
+        // =========================
+        const videoEl = document.getElementById('videoEl');
+        const captureCanvas = document.getElementById('captureCanvas');
+        const stripCanvas = document.getElementById('stripCanvas');
+        const flashOverlay = document.getElementById('flashOverlay');
+        const countdownOverlay = document.getElementById('countdownOverlay');
+        const countdownText = document.getElementById('countdownText');
+        const shotBadge = document.getElementById('shotBadge');
+        const filterBadge = document.getElementById('filterBadge');
+        const cameraFallback = document.getElementById('cameraFallback');
+        const couplePanel = document.getElementById('couplePanel');
+        const couplePanelTitle = document.getElementById('couplePanelTitle');
+        const ldrDistanceWrap = document.getElementById('ldrDistanceWrap');
+
+        // =========================
+        // HELPER UTILITIES
+        // =========================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-coralCute text-white'
+                : type === 'success'
+                    ? 'bg-sunnyGold text-indigoDeep'
+                    : 'bg-indigoDeep text-white';
+            toast.className = `${bgClass} px-4 py-2.5 rounded-2xl border-2 border-indigoDeep shadow-cute-sm font-display font-semibold text-xs sm:text-sm pointer-events-auto transition-all duration-300 opacity-0 translate-y-2`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function getRequiredCount() {
+            const found = LAYOUTS.find(l => l.id === state.layout);
+            return found ? found.count : 3;
+        }
+
+        function getCurrentFilterCSS() {
+            const found = FILTERS.find(f => f.id === state.filter);
+            return found ? found.css : 'none';
+        }
+
+        function updateShotBadge() {
+            if (!shotBadge) return;
+            const max = getRequiredCount();
+            shotBadge.textContent = `Foto: ${Math.min(state.photos.length, max)} / ${max}`;
+        }
+
+        function triggerFlash() {
+            if (!state.flashEnabled || !flashOverlay) return;
+            flashOverlay.classList.remove('animate-flash');
+            void flashOverlay.offsetWidth;
+            flashOverlay.classList.add('animate-flash');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // =========================
+        // CAMERA MANAGEMENT
+        // =========================
+        async function startCamera() {
+            try {
+                if (state.stream) {
+                    state.stream.getTracks().forEach(track => track.stop());
+                }
+                const constraints = {
+                    video: {
+                        facingMode: state.facingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 960 }
+                    },
+                    audio: false
+                };
+                state.stream = await navigator.mediaDevices.getUserMedia(constraints);
+                if (videoEl) {
+                    videoEl.srcObject = state.stream;
+                    videoEl.style.filter = getCurrentFilterCSS();
+                    videoEl.style.transform = state.isMirror ? 'scaleX(-1)' : 'scaleX(1)';
+                }
+                if (cameraFallback) cameraFallback.classList.add('hidden');
+            } catch (err) {
+                console.warn('Kamera tidak tersedia:', err);
+                if (cameraFallback) cameraFallback.classList.remove('hidden');
+            }
+        }
+
+        function captureFrame() {
+            if (!videoEl || !state.stream || videoEl.readyState < 2) {
+                showToast('Kamera belum siap! Kamu bisa gunakan tombol Upload.', 'error');
+                return;
+            }
+            const max = getRequiredCount();
+            if (state.photos.length >= max) {
+                showToast(`Slot penuh (${max}/${max})! Klik Reset untuk mengulang.`, 'info');
+                return;
+            }
+
+            const w = videoEl.videoWidth || 640;
+            const h = videoEl.videoHeight || 480;
+            captureCanvas.width = w;
+            captureCanvas.height = h;
+            const ctx = captureCanvas.getContext('2d');
+            if (!ctx) return;
+
+            ctx.save();
+            ctx.filter = getCurrentFilterCSS();
+            if (state.isMirror) {
+                ctx.translate(w, 0);
+                ctx.scale(-1, 1);
+            }
+            ctx.drawImage(videoEl, 0, 0, w, h);
+            ctx.restore();
+
+            triggerFlash();
+
+            const dataUrl = captureCanvas.toDataURL('image/png');
+            const img = new Image();
+            img.onload = () => {
+                state.photos.push(img);
+                updateShotBadge();
+                renderStrip();
+                showToast(`Foto ${state.photos.length}/${max} berhasil diambil!`, 'success');
+            };
+            img.src = dataUrl;
+        }
+
+        async function runCountdown(seconds) {
+            if (!seconds || seconds <= 0) return;
+            countdownOverlay.classList.remove('hidden');
+            for (let s = seconds; s >= 1; s--) {
+                countdownText.textContent = s;
+                await sleep(900);
+            }
+            countdownOverlay.classList.add('hidden');
+        }
+
+        async function handleSingleShoot() {
+            if (state.isShooting) return;
+            if (!state.stream) {
+                showToast('Aktifkan kamera atau upload foto dari galeri ya!', 'error');
+                return;
+            }
+            const max = getRequiredCount();
+            if (state.photos.length >= max) {
+                showToast('Semua slot sudah terisi! Klik Reset untuk foto baru.', 'info');
+                return;
+            }
+            state.isShooting = true;
+            const secs = parseInt(document.getElementById('timerSelect').value, 10) || 0;
+            await runCountdown(secs);
+            captureFrame();
+            state.isShooting = false;
+        }
+
+        async function handleAutoShoot() {
+            if (state.isShooting) return;
+            if (!state.stream) {
+                showToast('Aktifkan kamera atau upload foto dari galeri ya!', 'error');
+                return;
+            }
+            state.isShooting = true;
+            const max = getRequiredCount();
+            if (state.photos.length >= max) {
+                state.photos = [];
+                updateShotBadge();
+                renderStrip();
+            }
+            const secs = parseInt(document.getElementById('timerSelect').value, 10) || 3;
+            while (state.photos.length < max && state.isShooting) {
+                await runCountdown(secs);
+                captureFrame();
+                await sleep(600);
+            }
+            state.isShooting = false;
+        }
+
+        // =========================
+        // UPLOAD HANDLER
+        // =========================
+        function handleUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const max = getRequiredCount();
+            let loaded = 0;
+
+            files.forEach(file => {
+                if (state.photos.length >= max) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (state.photos.length < max) {
+                            // Apply selected filter to uploaded image
+                            const off = document.createElement('canvas');
+                            off.width = img.width;
+                            off.height = img.height;
+                            const octx = off.getContext('2d');
+                            octx.filter = getCurrentFilterCSS();
+                            octx.drawImage(img, 0, 0);
+                            const filteredImg = new Image();
+                            filteredImg.onload = () => {
+                                state.photos.push(filteredImg);
+                                updateShotBadge();
+                                renderStrip();
+                            };
+                            filteredImg.src = off.toDataURL('image/png');
+                            loaded++;
+                        }
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+            showToast('Foto berhasil ditambahkan!', 'success');
+        }
+
+        // =========================
+        // PHOTOSTRIP CANVAS RENDERER
+        // =========================
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function drawCoverImage(ctx, img, x, y, w, h) {
+            const imgRatio = img.width / img.height;
+            const boxRatio = w / h;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (imgRatio > boxRatio) {
+                sw = img.height * boxRatio;
+                sx = (img.width - sw) / 2;
+            } else {
+                sh = img.width / boxRatio;
+                sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        function drawFrameBackground(ctx, W, H, frame) {
+            ctx.fillStyle = frame.bg;
+            ctx.fillRect(0, 0, W, H);
+
+            if (frame.pattern === 'sunset') {
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, '#FF653F');
+                grad.addColorStop(0.55, '#FF9B54');
+                grad.addColorStop(1, '#FFC85C');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+            } else if (frame.pattern === 'dots' || frame.pattern === 'polka') {
+                ctx.fillStyle = frame.pattern === 'dots' ? 'rgba(255,200,92,0.16)' : 'rgba(55,48,170,0.12)';
+                for (let y = 18; y < H; y += 34) {
+                    for (let x = 18; x < W; x += 34) {
+                        ctx.beginPath();
+                        ctx.arc(x, y, frame.pattern === 'polka' ? 5 : 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            } else if (frame.pattern === 'gingham') {
+                ctx.fillStyle = 'rgba(255,101,63,0.10)';
+                for (let x = 0; x < W; x += 40) ctx.fillRect(x, 0, 20, H);
+                for (let y = 0; y < H; y += 40) ctx.fillRect(0, y, W, 20);
+            } else if (frame.pattern === 'stripe') {
+                ctx.fillStyle = 'rgba(255,101,63,0.14)';
+                for (let i = -H; i < W + H; i += 36) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i + 16, 0);
+                    ctx.lineTo(i - H + 16, H);
+                    ctx.lineTo(i - H, H);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            } else if (frame.pattern === 'grid') {
+                ctx.strokeStyle = 'rgba(55,48,170,0.12)';
+                ctx.lineWidth = 1.5;
+                for (let x = 0; x < W; x += 28) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+                }
+                for (let y = 0; y < H; y += 28) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+            } else if (frame.pattern === 'stars') {
+                ctx.fillStyle = '#FFC85C';
+                ctx.font = '18px sans-serif';
+                for (let y = 28; y < H; y += 90) {
+                    for (let x = 18; x < W; x += 110) {
+                        ctx.fillText('✦', x, y);
+                    }
+                }
+            } else if (frame.pattern === 'love') {
+                ctx.fillStyle = 'rgba(255,101,63,0.18)';
+                ctx.font = '20px sans-serif';
+                for (let y = 30; y < H; y += 80) {
+                    for (let x = 16; x < W; x += 90) {
+                        ctx.fillText('♡', x, y);
+                    }
+                }
+            } else if (frame.pattern === 'film') {
+                ctx.fillStyle = '#FFFFFF';
+                for (let y = 20; y < H - 20; y += 36) {
+                    drawRoundedRect(ctx, 8, y, 12, 20, 3); ctx.fill();
+                    drawRoundedRect(ctx, W - 20, y, 12, 20, 3); ctx.fill();
+                }
+            }
+
+            // Frame outer border
+            ctx.strokeStyle = frame.border;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(3, 3, W - 6, H - 6);
+        }
+
+        function drawStickers(ctx, W, H) {
+            if (state.sticker === 'none') return;
+            const sets = {
+                sparkle: ['✨', '⭐', '✨', '🌟'],
+                hearts: ['💖', '💕', '💗', '♡'],
+                stars: ['⭐', '🌟', '✦', '✨'],
+                bows: ['🎀', '🌸', '🎀', '💗'],
+                mix: ['🧸', '✨', '💖', '🎀']
+            };
+            const icons = sets[state.sticker] || sets.sparkle;
+            ctx.font = '32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(icons[0], 34, 34);
+            ctx.fillText(icons[1], W - 34, 34);
+            ctx.fillText(icons[2], 34, H - 34);
+            ctx.fillText(icons[3], W - 34, H - 34);
+        }
+
+        function renderStrip() {
+            if (!stripCanvas) return;
+            const ctx = stripCanvas.getContext('2d');
+            if (!ctx) return;
+
+            const frame = FRAMES.find(f => f.id === state.frame) || FRAMES[0];
+            const pad = 34;
+            const gap = 20;
+            const headerH = 26;
+            const footerH = 104;
+
+            let W, H, slots = [];
+
+            if (state.layout === 'strip3' || state.layout === 'strip4') {
+                const count = state.layout === 'strip3' ? 3 : 4;
+                const pw = 420, ph = 315;
+                W = pw + pad * 2;
+                H = headerH + pad + count * ph + (count - 1) * gap + footerH;
+                for (let i = 0; i < count; i++) {
+                    slots.push({ x: pad, y: headerH + pad + i * (ph + gap), w: pw, h: ph });
+                }
+            } else if (state.layout === 'grid4') {
+                const pw = 310, ph = 240;
+                W = pw * 2 + gap + pad * 2;
+                H = headerH + pad + ph * 2 + gap + footerH;
+                for (let r = 0; r < 2; r++) {
+                    for (let c = 0; c < 2; c++) {
+                        slots.push({ x: pad + c * (pw + gap), y: headerH + pad + r * (ph + gap), w: pw, h: ph });
+                    }
+                }
+            } else {
+                // couple or ldr (2 photos side by side)
+                const pw = 320, ph = 360;
+                const midGap = state.layout === 'ldr' ? 68 : 44;
+                W = pw * 2 + midGap + pad * 2;
+                H = headerH + pad + ph + 44 + footerH;
+                slots.push({ x: pad, y: headerH + pad + 18, w: pw, h: ph });
+                slots.push({ x: pad + pw + midGap, y: headerH + pad + 18, w: pw, h: ph });
+            }
+
+            stripCanvas.width = W;
+            stripCanvas.height = H;
+
+            // Background & frame pattern
+            drawFrameBackground(ctx, W, H, frame);
+
+            // Photo slots
+            slots.forEach((slot, idx) => {
+                ctx.save();
+                drawRoundedRect(ctx, slot.x, slot.y, slot.w, slot.h, 18);
+                ctx.fillStyle = '#EFEFF8';
+                ctx.fill();
+                ctx.clip();
+
+                if (state.photos[idx]) {
+                    drawCoverImage(ctx, state.photos[idx], slot.x, slot.y, slot.w, slot.h);
+                } else {
+                    ctx.fillStyle = 'rgba(22,17,94,0.35)';
+                    ctx.font = 'bold 26px Fredoka, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`Foto #${idx + 1}`, slot.x + slot.w / 2, slot.y + slot.h / 2 - 14);
+                    ctx.font = '15px Inter, sans-serif';
+                    ctx.fillText('Jepret atau Upload', slot.x + slot.w / 2, slot.y + slot.h / 2 + 18);
+                }
+                ctx.restore();
+
+                // Slot border
+                ctx.save();
+                drawRoundedRect(ctx, slot.x, slot.y, slot.w, slot.h, 18);
+                ctx.strokeStyle = frame.border;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.restore();
+
+                // Scrapbook tape accent
+                if (frame.pattern === 'tape') {
+                    ctx.save();
+                    ctx.translate(slot.x + slot.w / 2, slot.y);
+                    ctx.rotate(idx % 2 === 0 ? -0.05 : 0.05);
+                    ctx.fillStyle = 'rgba(255, 200, 92, 0.78)';
+                    ctx.fillRect(-44, -10, 88, 20);
+                    ctx.restore();
+                }
+            });
+
+            // Special overlays for Couple & LDR mode
+            if (state.layout === 'couple' || state.layout === 'ldr') {
+                const s0 = slots[0], s1 = slots[1];
+                const midX = W / 2;
+                const midY = s0.y + s0.h / 2;
+
+                if (state.layout === 'couple') {
+                    ctx.fillStyle = '#FF653F';
+                    ctx.beginPath();
+                    ctx.arc(midX, midY, 24, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#16115E';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    ctx.font = '24px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('💖', midX, midY + 1);
+                } else {
+                    // LDR dashed flight path + plane icon
+                    ctx.save();
+                    ctx.setLineDash([7, 6]);
+                    ctx.strokeStyle = frame.text;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(s0.x + s0.w + 4, midY);
+                    ctx.lineTo(s1.x - 4, midY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#FFC85C';
+                    ctx.beginPath();
+                    ctx.arc(midX, midY, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#16115E';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    ctx.font = '22px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('✈️', midX, midY + 1);
+
+                    // Distance badge below mid
+                    const distText = state.coupleDistance || 'Long Distance ♡';
+                    ctx.font = 'bold 14px Fredoka, sans-serif';
+                    const tw = Math.max(120, ctx.measureText(distText).width + 28);
+                    drawRoundedRect(ctx, midX - tw / 2, s0.y + s0.h + 10, tw, 28, 14);
+                    ctx.fillStyle = '#3730AA';
+                    ctx.fill();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(distText, midX, s0.y + s0.h + 24);
+                }
+
+                // Left & Right Labels / Cities
+                const prefix = state.layout === 'ldr' ? '📍 ' : '';
+                ctx.fillStyle = frame.text;
+                ctx.font = 'bold 17px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(prefix + (state.coupleLeft || 'Kamu'), s0.x + s0.w / 2, s0.y - 14);
+                ctx.fillText(prefix + (state.coupleRight || 'Aku'), s1.x + s1.w / 2, s1.y - 14);
+            }
+
+            // Footer Caption, Date & Brand
+            const footY = H - footerH + 34;
+            ctx.fillStyle = frame.text;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 24px Fredoka, sans-serif';
+            ctx.fillText(state.caption || 'photoku moments ♡', W / 2, footY);
+
+            if (state.showDate) {
+                const today = new Date().toLocaleDateString('id-ID', {
+                    day: '2-digit', month: 'short', year: 'numeric'
+                });
+                ctx.font = '600 14px Inter, sans-serif';
+                ctx.globalAlpha = 0.78;
+                ctx.fillText(`${today} • photoku`, W / 2, footY + 30);
+                ctx.globalAlpha = 1;
+            } else {
+                ctx.font = '600 14px Inter, sans-serif';
+                ctx.globalAlpha = 0.72;
+                ctx.fillText('made with photoku ✨', W / 2, footY + 30);
+                ctx.globalAlpha = 1;
+            }
+
+            // Corner Stickers
+            drawStickers(ctx, W, H);
+        }
+
+        // =========================
+        // DOWNLOAD & SHARE
+        // =========================
+        function downloadStrip() {
+            if (!stripCanvas) return;
+            const link = document.createElement('a');
+            link.download = `photoku-${Date.now()}.png`;
+            link.href = stripCanvas.toDataURL('image/png', 1.0);
+            link.click();
+            showToast('Photostrip HD berhasil diunduh! 🎉', 'success');
+        }
+
+        async function shareStrip() {
+            if (!stripCanvas) return;
+            try {
+                const blob = await new Promise(resolve => stripCanvas.toBlob(resolve, 'image/png'));
+                const file = new File([blob], `photoku-${Date.now()}.png`, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'photoku - My Cute Photostrip',
+                        text: state.caption || 'Lihat hasil foto photoku-ku! ✨',
+                        files: [file]
+                    });
+                    showToast('Berhasil dibagikan! 💖', 'success');
+                } else {
+                    downloadStrip();
+                }
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    downloadStrip();
+                }
+            }
+        }
+
+        // =========================
+        // UI BUILDERS
+        // =========================
+        function renderControls() {
+            // Layouts
+            const layoutList = document.getElementById('layoutList');
+            layoutList.innerHTML = '';
+            LAYOUTS.forEach(l => {
+                const btn = document.createElement('button');
+                const active = state.layout === l.id;
+                btn.className = `px-3 py-2.5 rounded-2xl border-2 font-display font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all btn-bounce ${
+                    active
+                        ? 'bg-coralCute text-white border-indigoDeep shadow-cute-sm'
+                        : 'bg-white dark:bg-violetPop/30 text-indigoDeep dark:text-white border-indigoDeep/20 dark:border-white/15 hover:border-indigoDeep'
+                }`;
+                btn.innerHTML = `<span>${l.icon}</span><span>${l.name}</span>`;
+                btn.onclick = () => {
+                    state.layout = l.id;
+                    const max = getRequiredCount();
+                    if (state.photos.length > max) state.photos = state.photos.slice(0, max);
+                    if (l.id === 'couple' || l.id === 'ldr') {
+                        couplePanel.classList.remove('hidden');
+                        if (l.id === 'ldr') {
+                            couplePanelTitle.innerHTML = '<span>✈️</span> Pengaturan Foto LDR Couple';
+                            ldrDistanceWrap.classList.remove('hidden');
+                        } else {
+                            couplePanelTitle.innerHTML = '<span>💖</span> Pengaturan Nama Pasangan';
+                            ldrDistanceWrap.classList.add('hidden');
+                        }
+                    } else {
+                        couplePanel.classList.add('hidden');
+                    }
+                    updateShotBadge();
+                    renderControls();
+                    renderStrip();
+                };
+                layoutList.appendChild(btn);
+            });
+
+            // Filters
+            const filterList = document.getElementById('filterList');
+            filterList.innerHTML = '';
+            FILTERS.forEach(f => {
+                const btn = document.createElement('button');
+                const active = state.filter === f.id;
+                btn.className = `shrink-0 snap-start px-3.5 py-2 rounded-2xl border-2 font-display font-semibold text-xs flex items-center gap-1.5 transition-all btn-bounce ${
+                    active
+                        ? 'bg-violetPop text-white border-indigoDeep shadow-cute-sm'
+                        : 'bg-white dark:bg-violetPop/25 text-indigoDeep dark:text-white border-indigoDeep/20 dark:border-white/15 hover:border-indigoDeep'
+                }`;
+                btn.innerHTML = `<span>${f.emoji}</span><span>${f.name}</span>`;
+                btn.onclick = () => {
+                    state.filter = f.id;
+                    if (videoEl) videoEl.style.filter = f.css;
+                    if (filterBadge) filterBadge.textContent = f.name;
+                    renderControls();
+                };
+                filterList.appendChild(btn);
+            });
+
+            // Frames
+            const frameList = document.getElementById('frameList');
+            frameList.innerHTML = '';
+            FRAMES.forEach(fr => {
+                const btn = document.createElement('button');
+                const active = state.frame === fr.id;
+                btn.className = `shrink-0 snap-start px-3 py-2 rounded-2xl border-2 font-display font-semibold text-xs flex items-center gap-2 transition-all btn-bounce ${
+                    active
+                        ? 'bg-sunnyGold text-indigoDeep border-indigoDeep shadow-cute-sm'
+                        : 'bg-white dark:bg-violetPop/25 text-indigoDeep dark:text-white border-indigoDeep/20 dark:border-white/15 hover:border-indigoDeep'
+                }`;
+                btn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-indigoDeep" style="background:${fr.bg}"></span><span>${fr.name}</span>`;
+                btn.onclick = () => {
+                    state.frame = fr.id;
+                    renderControls();
+                    renderStrip();
+                };
+                frameList.appendChild(btn);
+            });
+
+            // Stickers
+            const stickerList = document.getElementById('stickerList');
+            stickerList.innerHTML = '';
+            STICKERS.forEach(st => {
+                const btn = document.createElement('button');
+                const active = state.sticker === st.id;
+                btn.className = `px-3 py-1.5 rounded-xl border-2 font-display font-semibold text-xs flex items-center gap-1 transition-all btn-bounce ${
+                    active
+                        ? 'bg-indigoDeep text-sunnyGold border-indigoDeep dark:bg-sunnyGold dark:text-indigoDeep'
+                        : 'bg-white dark:bg-violetPop/25 text-indigoDeep dark:text-white border-indigoDeep/20 dark:border-white/15'
+                }`;
+                btn.innerHTML = `<span>${st.icon}</span><span>${st.name}</span>`;
+                btn.onclick = () => {
+                    state.sticker = st.id;
+                    renderControls();
+                    renderStrip();
+                };
+                stickerList.appendChild(btn);
+            });
+        }
+
+        // =========================
+        // EVENT BINDINGS & INIT
+        // =========================
+        function bindEvents() {
+            // Theme toggle
+            const themeBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeLabel = document.getElementById('themeLabel');
+            themeBtn.addEventListener('click', () => {
+                const html = document.documentElement;
+                const isDark = html.classList.toggle('dark');
+                html.classList.toggle('light', !isDark);
+                themeIcon.textContent = isDark ? '☀️' : '🌙';
+                themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            });
+
+            // Mirror
+            const mirrorBtn = document.getElementById('mirrorBtn');
+            mirrorBtn.addEventListener('click', () => {
+                state.isMirror = !state.isMirror;
+                mirrorBtn.textContent = `🪞 Mirror: ${state.isMirror ? 'ON' : 'OFF'}`;
+                if (videoEl) videoEl.style.transform = state.isMirror ? 'scaleX(-1)' : 'scaleX(1)';
+            });
+
+            // Flash toggle
+            const flashToggleBtn = document.getElementById('flashToggleBtn');
+            flashToggleBtn.addEventListener('click', () => {
+                state.flashEnabled = !state.flashEnabled;
+                flashToggleBtn.textContent = `⚡ ${state.flashEnabled ? 'ON' : 'OFF'}`;
+            });
+
+            // Switch camera (front/back)
+            document.getElementById('switchCamBtn').addEventListener('click', () => {
+                state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+                state.isMirror = state.facingMode === 'user';
+                mirrorBtn.textContent = `🪞 Mirror: ${state.isMirror ? 'ON' : 'OFF'}`;
+                startCamera();
+                showToast(state.facingMode === 'user' ? 'Kamera Depan aktif' : 'Kamera Belakang aktif', 'info');
+            });
+
+            document.getElementById('retryCamBtn').addEventListener('click', startCamera);
+            document.getElementById('captureBtn').addEventListener('click', handleSingleShoot);
+            document.getElementById('autoShootBtn').addEventListener('click', handleAutoShoot);
+            document.getElementById('uploadInput').addEventListener('change', handleUpload);
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                state.photos = [];
+                updateShotBadge();
+                renderStrip();
+                showToast('Semua foto direset!', 'info');
+            });
+
+            // Caption, date & couple inputs
+            document.getElementById('captionInput').addEventListener('input', e => {
+                state.caption = e.target.value;
+                renderStrip();
+            });
+            document.getElementById('dateToggle').addEventListener('change', e => {
+                state.showDate = e.target.checked;
+                renderStrip();
+            });
+            document.getElementById('coupleLeftInput').addEventListener('input', e => {
+                state.coupleLeft = e.target.value;
+                renderStrip();
+            });
+            document.getElementById('coupleRightInput').addEventListener('input', e => {
+                state.coupleRight = e.target.value;
+                renderStrip();
+            });
+            document.getElementById('coupleDistanceInput').addEventListener('input', e => {
+                state.coupleDistance = e.target.value;
+                renderStrip();
+            });
+
+            // Download & Share
+            document.getElementById('downloadBtn').addEventListener('click', downloadStrip);
+            document.getElementById('shareBtn').addEventListener('click', shareStrip);
+
+            // Mobile bottom bar
+            document.getElementById('mobCaptureBtn').addEventListener('click', handleSingleShoot);
+            document.getElementById('mobAutoBtn').addEventListener('click', handleAutoShoot);
+            document.getElementById('mobPreviewBtn').addEventListener('click', () => {
+                document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            document.getElementById('mobDownloadBtn').addEventListener('click', downloadStrip);
+        }
+
+        window.onload = function () {
+            renderControls();
+            bindEvents();
+            updateShotBadge();
+            renderStrip();
+            startCamera();
+        };
+    </script>
+</body>
+</html>
